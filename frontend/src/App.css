@@ -1,0 +1,109 @@
+/* General container */
+.app-container {
+  max-width: 500px;
+  margin: 40px auto;
+  padding: 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  text-align: center;
+  background-color: #f5f5f5;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+}
+
+/* Header */
+.app-header {
+  font-size: 32px;
+  font-weight: bold;
+  color: #0d6efd;
+  margin-bottom: 10px;
+}
+
+/* Welcome message */
+.app-message {
+  font-size: 16px;
+  color: #555;
+  margin-bottom: 25px;
+}
+
+/* Card style for login/signup/upload */
+.app-card {
+  background-color: white;
+  padding: 25px;
+  margin: 15px 0;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* Input fields */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="file"] {
+  width: 90%;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+}
+
+/* Buttons */
+button {
+  padding: 10px 20px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.3s ease;
+}
+
+/* Primary buttons */
+button.upload-button,
+button.register-button,
+button.login-button {
+  background-color: #0d6efd;
+  color: white;
+}
+
+button.upload-button:hover,
+button.register-button:hover,
+button.login-button:hover {
+  background-color: #0056b3;
+}
+
+/* Register text */
+.register-text {
+  font-size: 14px;
+  margin-top: 10px;
+  color: #333;
+}
+
+/* Upload message */
+.upload-message {
+  margin-top: 15px;
+  font-weight: bold;
+  color: #333;
+}
+
+/* Form headings */
+.app-card h2 {
+  font-size: 22px;
+  color: #0d6efd;
+  margin-bottom: 15px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .app-container {
+    width: 90%;
+    margin: 20px auto;
+    padding: 15px;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="file"] {
+    width: 100%;
+  }
+}
