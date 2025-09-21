@@ -1,79 +1,40 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from "react";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Home from "./pages/Home";
 
 function App() {
-  const [file, setFile] = useState(null);
-  const [aiOutput, setAiOutput] = useState('');
-  const [uploading, setUploading] = useState(false);
+  const [token, setToken] = useState(localStorage.getItem("jwtToken"));
 
-  const handleFileSelect = async (selectedFile) => {
-    if (!selectedFile) return;
-
-    setFile(selectedFile);
-    setAiOutput('');
-    setUploading(true);
-
-    const formData = new FormData();
-    formData.append('file', selectedFile); // must match multer field name
-
-    try {
-      const res = await fetch('http://localhost:5000/api/document/upload', {
-        method: 'POST',
-        body: formData
-      });
-      const data = await res.json();
-
-      if (data.success) {
-        // Extract clean summary from JSON if returned
-        let summaryText = data.data.summary || data.data.ai_result || "No summary returned";
-
-        try {
-          const parsed = JSON.parse(summaryText);
-          summaryText = parsed.summary || summaryText;
-        } catch (err) {
-          // Not JSON, use as is
-        }
-
-        setAiOutput(summaryText);
-      } else {
-        setAiOutput('AI processing failed');
-      }
-
-    } catch (err) {
-      console.error(err);
-      setAiOutput('Upload failed');
-    } finally {
-      setUploading(false);
-    }
-  };
+  // Listen for storage changes (in case multiple tabs)
+  useEffect(() => {
+    const handleStorageChange = () =>
+      setToken(localStorage.getItem("jwtToken"));
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
 
   return (
-    <div style={{ padding: '20px', maxWidth: '700px', margin: 'auto', fontFamily: 'sans-serif' }}>
-      <h1>KMRL Document AI</h1>
-
-      <input
-        type="file"
-        onChange={(e) => handleFileSelect(e.target.files[0])}
-        style={{ display: 'block', marginBottom: '10px' }}
-      />
-
-      {file && <p><strong>Selected file:</strong> {file.name}</p>}
-
-      {uploading && <p style={{ color: 'blue' }}>Processing AI summary... ⏳</p>}
-
-      {aiOutput && (
-        <div style={{
-          marginTop: '20px',
-          padding: '15px',
-          border: '1px solid #ddd',
-          borderRadius: '8px',
-          backgroundColor: '#f9f9f9',
-          whiteSpace: 'pre-wrap' // preserves line breaks
-        }}>
-          <h3>AI Summary:</h3>
-          <p>{aiOutput}</p>
-        </div>
-      )}
-    </div>
+    <Router>
+      <Routes>
+        <Route
+          path="/"
+          element={token ? <Navigate to="/home" /> : <Navigate to="/login" />}
+        />
+        <Route path="/login" element={<Login setToken={setToken} />} />
+        <Route path="/register" element={<Register />} />
+        <Route
+          path="/home"
+          element={token ? <Home /> : <Navigate to="/login" />}
+        />
+      </Routes>
+    </Router>
   );
 }
 

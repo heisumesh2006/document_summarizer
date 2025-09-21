@@ -6,29 +6,19 @@ const jwt = require('jsonwebtoken');
 exports.register = async (req, res) => {
   const { name, email, password, role } = req.body;
 
-  // Check for missing fields
   if (!name || !email || !password || !role) {
     return res.status(400).json({ message: "All fields are required" });
   }
 
   try {
-    // Check if user already exists
     let user = await User.findOne({ email });
     if (user) return res.status(400).json({ message: 'User already exists' });
 
-    // Hash the password
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
-    // Create and save user
     user = new User({ name, email, password: hashedPassword, role });
     await user.save();
-
-    // Generate JWT token
-    if (!process.env.JWT_SECRET) {
-      console.error("JWT_SECRET is not set in .env");
-      return res.status(500).json({ message: "Server configuration error" });
-    }
 
     const token = jwt.sign(
       { id: user._id, role: user.role },
@@ -42,7 +32,7 @@ exports.register = async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Register error:", error);
+    console.error(error);
     res.status(500).json({ message: 'Server error' });
   }
 };
@@ -51,25 +41,14 @@ exports.register = async (req, res) => {
 exports.login = async (req, res) => {
   const { email, password } = req.body;
 
-  // Check for missing fields
-  if (!email || !password) {
-    return res.status(400).json({ message: "Email and password are required" });
-  }
+  if (!email || !password) return res.status(400).json({ message: "Email and password required" });
 
   try {
-    // Find user
     const user = await User.findOne({ email });
     if (!user) return res.status(400).json({ message: 'Invalid credentials' });
 
-    // Compare password
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) return res.status(400).json({ message: 'Invalid credentials' });
-
-    // Generate JWT token
-    if (!process.env.JWT_SECRET) {
-      console.error("JWT_SECRET is not set in .env");
-      return res.status(500).json({ message: "Server configuration error" });
-    }
 
     const token = jwt.sign(
       { id: user._id, role: user.role },
@@ -83,7 +62,7 @@ exports.login = async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Login error:", error);
+    console.error(error);
     res.status(500).json({ message: 'Server error' });
   }
 };

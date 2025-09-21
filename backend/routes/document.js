@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const { processDocument } = require('../controllers/documentController');
+const { verifyToken, roleRequired } = require('../middleware/auth');
 
 // Multer setup
 const storage = multer.diskStorage({
@@ -14,7 +15,14 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
-// Upload endpoint
-router.post('/upload', upload.single('file'), processDocument);
+// Protect upload route
+// Only users with any role can upload, you can restrict: ['HR', 'Finance']
+router.post(
+  '/upload',
+  verifyToken,
+  roleRequired(['Engineering', 'HR', 'Finance', 'Operations']),
+  upload.single('file'),
+  processDocument
+);
 
 module.exports = router;
